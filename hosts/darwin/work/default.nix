@@ -109,6 +109,11 @@
   # or homebrew.masApps (they're no longer App Store apps, so `mas` would try
   # to re-install them on every rebuild).
 
+  # JumpCloud installs and updates Claude Desktop on this Mac, so Homebrew
+  # must not manage the same .app (the CLI from modules/shared/claude-code is
+  # unaffected).
+  modules.claude-code.desktop.enable = false;
+
   home-manager.users.${user}.home.sessionVariables.ODK_ALLOW_GH_TOKEN_FALLBACK = "true";
 
   system.stateVersion = 7;
