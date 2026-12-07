@@ -99,6 +99,14 @@ in {
         set -g extended-keys-format csi-u
         set -as terminal-features 'xterm*:extkeys'
 
+        # Let programs inside tmux send escape sequences straight to the outer
+        # terminal. Without this tmux swallows Claude Code's desktop-notification
+        # sequences (OSC 9/777, wrapped in DCS passthrough), so Ghostty never
+        # sees them and macOS shows nothing. `all` (not `on`) also forwards from
+        # panes in background windows, i.e. a session finishing while you're
+        # looking at another window.
+        set -g allow-passthrough all
+
         # Popups default to a grey fill (bg=themedarkgrey); use the terminal's
         # own background instead so they blend in. Border keeps its fg colour.
         set -g popup-style "bg=default,fg=default"
