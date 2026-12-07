@@ -96,7 +96,6 @@
     soloterm.enable = true;
     scratchpad.enable = true;
     linear.enable = true;
-    datagrip.enable = true;
     headroom-proxy.enable = false;
   };
 
