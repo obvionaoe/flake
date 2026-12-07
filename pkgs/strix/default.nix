@@ -9,6 +9,41 @@
   # Built against nixpkgs-unstable's Python set: the pinned (stable) nixpkgs
   # is too far behind (openai-agents 0.6, openai < 2.45, no caido-sdk-client).
   python3Packages = unstable.python3Packages.overrideScope (final: prev: {
+    # openai-agents 0.19.x imports `GetSessionIdCallback` from
+    # mcp.client.streamable_http, which mcp 2.x removed (nixpkgs-unstable is on
+    # 2.3.0), so strix crashed on launch. Pin the last 1.x line instead. Drop
+    # this once openai-agents (and strix's pin on it) supports mcp 2.
+    mcp = prev.mcp.overridePythonAttrs (old: rec {
+      version = "1.30.0";
+      src = unstable.fetchFromGitHub {
+        owner = "modelcontextprotocol";
+        repo = "python-sdk";
+        tag = "v${version}";
+        hash = "sha256-EkmTqsK+vBJcURuwFkhtNJMFgtzgw/7Cd+Fpav4P/ko=";
+      };
+      # 1.x has a different dependency set than the 2.x nixpkgs expression.
+      dependencies = with final;
+        [
+          anyio
+          httpx
+          httpx-sse
+          jsonschema
+          pydantic
+          pydantic-settings
+          pyjwt
+          python-multipart
+          sse-starlette
+          starlette
+          typing-extensions
+          typing-inspection
+          uvicorn
+        ]
+        ++ pyjwt.optional-dependencies.crypto;
+      # Test suite targets 2.x fixtures/deps; not worth carrying here.
+      doCheck = false;
+      nativeCheckInputs = [];
+    });
+
     # strix-agent pins openai-agents>=0.19,<0.20; nixpkgs-unstable is still on
     # 0.18. Drop this override once nixpkgs catches up.
     openai-agents = prev.openai-agents.overridePythonAttrs (old: rec {
@@ -19,12 +54,11 @@
         hash = "sha256-/iF3juHoIWyc23dfqG0RsIvmjAGE4UAjmTCI0/gSwL4=";
       };
       # nixpkgs-unstable's python set has moved past 0.19.4's upper bounds
-      # (openai<3, mcp<2, websockets<17); relax them rather than pin older
-      # copies. Untested against those newer majors — revisit if strix
+      # (openai<3, websockets<17); relax them rather than pin older copies
+      # (mcp is the exception — see the pin above). Untested against those newer majors — revisit if strix
       # misbehaves at runtime. (`old.dependencies` already has websockets.)
       pythonRelaxDeps = [
         "openai"
-        "mcp"
         "websockets"
       ];
     });
@@ -76,12 +110,12 @@ in
         google-auth
       ];
 
-    # Upper/lower bounds that nixpkgs-unstable's versions sit just outside of:
-    # cryptography<49 (nixpkgs: 50.x), pydantic-settings>=2.13 (nixpkgs: 2.12),
-    # openai<3 (nixpkgs: 3.x — untested major bump, see openai-agents above).
+    # Upper bounds that nixpkgs-unstable's versions sit just outside of:
+    # cryptography<49 (nixpkgs: 50.x) and openai<3 (nixpkgs: 3.x — untested
+    # major bump, see openai-agents above). pydantic-settings>=2.13 is now
+    # satisfied by nixpkgs (2.14), so it no longer needs relaxing.
     pythonRelaxDeps = [
       "cryptography"
-      "pydantic-settings"
       "openai"
     ];
 
