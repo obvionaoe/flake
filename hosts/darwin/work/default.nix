@@ -95,7 +95,9 @@
     obsidian.enable = true;
     soloterm.enable = true;
     scratchpad.enable = true;
-    linear.enable = true;
+    # JumpCloud installs and updates Linear in /Applications on this Mac; a
+    # second nix copy would just be a duplicate bundle with the same app id.
+    linear.enable = false;
     headroom-proxy.enable = false;
   };
 
