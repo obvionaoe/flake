@@ -101,17 +101,13 @@
     headroom-proxy.enable = false;
   };
 
-  # MDM-managed (Apple Business Essentials, user-approved enrollment) Mac App
-  # Store apps, provisioned automatically rather than installed by hand.
-  # Declaring them here is a documentation/future-proofing measure, not
-  # active protection — see modules/darwin/homebrew's note on why
-  # homebrew.masApps is already exempt from zap cleanup.
-  homebrew.masApps = {
-    Business = 1588151344;
-    "Keeper Password Manager" = 414781829;
-    Slack = 803453959;
-    Twingate = 1501592214;
-  };
+  # Slack, Twingate and Keeper are provisioned by the company MDM (JumpCloud)
+  # as vendor .pkg installs, not Mac App Store apps and not Homebrew casks.
+  # `homebrew.onActivation.cleanup = "zap"` only removes what Homebrew itself
+  # installed, so these are untouched — deliberately do NOT declare them in
+  # homebrew.casks (that would make brew adopt/replace the MDM-managed copy)
+  # or homebrew.masApps (they're no longer App Store apps, so `mas` would try
+  # to re-install them on every rebuild).
 
   home-manager.users.${user}.home.sessionVariables.ODK_ALLOW_GH_TOKEN_FALLBACK = "true";
 
