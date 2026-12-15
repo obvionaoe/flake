@@ -11,6 +11,14 @@ in {
   # coupled-module split), plus the Darwin-only keepAlive option below.
   options.modules.containers.keepAlive = lib.mkEnableOption "relaunching Docker Desktop whenever it quits";
 
+  # Hosts whose MDM installs and updates Docker Desktop itself set this to
+  # false so Homebrew doesn't manage (or zap) the same .app. The PATH /
+  # completions wiring below still applies, since the MDM copy keeps its
+  # CLI in the same ~/.docker.
+  options.modules.containers.docker-desktop.enable =
+    lib.mkEnableOption "the Docker Desktop cask"
+    // {default = true;};
+
   config = lib.mkIf cfg.enable {
     # Provides both the docker daemon (via Docker Desktop's own VM) and its
     # own `docker` CLI — nixpkgs has no macOS-native docker daemon, and
@@ -22,7 +30,7 @@ in {
     # credential helper, cli-plugins, the runtime socket) in the fixed
     # ~/.docker and doesn't honor DOCKER_CONFIG (docker/for-mac#2635, #6150),
     # so on Darwin the CLI uses ~/.docker too rather than the XDG location.
-    homebrew.casks = ["docker-desktop"];
+    homebrew.casks = lib.optional cfg.docker-desktop.enable "docker-desktop";
 
     home-manager.users.${user} = {
       # Docker Desktop's CLI symlinks default to ~/.docker/bin (its own

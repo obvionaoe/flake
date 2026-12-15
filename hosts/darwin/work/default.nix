@@ -80,7 +80,9 @@
     cloud.enable = true;
     containers = {
       enable = true;
-      keepAlive = true;
+      # Docker Desktop is provisioned outside the flake on this Mac, so
+      # Homebrew must not manage it and nothing here should relaunch it.
+      docker-desktop.enable = false;
       scanning.enable = true;
     };
     go.enable = true;
