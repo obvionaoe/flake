@@ -7,7 +7,7 @@
 }: let
   cfg = config.modules.python;
 in {
-  options.modules.python.enable = lib.mkEnableOption "python3 (with pip, python-nmap) + virtualenv";
+  options.modules.python.enable = lib.mkEnableOption "python3 (with pip, python-nmap) + virtualenv + uv";
 
   config = lib.mkIf cfg.enable {
     home-manager.users.${user}.home.packages = with pkgs; [
@@ -17,6 +17,7 @@ in {
           python-nmap
         ]))
       unstable.virtualenv
+      unstable.uv
     ];
   };
 }
