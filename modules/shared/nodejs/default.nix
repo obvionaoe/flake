@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   user,
   ...
 }: let
@@ -11,6 +12,8 @@ in {
   config = lib.mkIf cfg.enable {
     home-manager.users.${user} = {
       programs.npm.enable = true;
+
+      home.packages = [pkgs.unstable.pnpm];
 
       # home.preferXdgDirectories (set globally in home-base) already moves
       # the npmrc file itself; these cover the rest npm's own docs call out
