@@ -9,12 +9,13 @@
 in {
   # Only AWS and GCP — the old flake also had Azure and Contabo CLIs, dropped
   # as unused (not part of the KEEP triage).
-  options.modules.cloud.enable = lib.mkEnableOption "cloud CLIs (awscli2, google-cloud-sdk)";
+  options.modules.cloud.enable = lib.mkEnableOption "cloud CLIs (awscli2, ssm-session-manager-plugin, google-cloud-sdk)";
 
   config = lib.mkIf cfg.enable {
     home-manager.users.${user} = {
       home.packages = with pkgs; [
         unstable.awscli2
+        unstable.ssm-session-manager-plugin
         (google-cloud-sdk.withExtraComponents (with google-cloud-sdk.components; [
           gke-gcloud-auth-plugin
         ]))
