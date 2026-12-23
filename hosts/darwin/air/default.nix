@@ -42,6 +42,7 @@
     mullvad-vpn.enable = true;
     steam.enable = true;
     parsec.enable = true;
+    windows-app.enable = true;
     geforce-now.enable = true;
     nix-gc.enable = true;
 
